@@ -1,7 +1,7 @@
 // שדרוג או שנמוך: החלופות שהיזם פתח, מדורגות מהטובה לפחות טובה מול הדירה שלנו. הזמינות עובדה, האיכות מהמודל, המחיר הנחה.
 import { useMemo, useState } from 'react'
 import { useStore } from '../store.ts'
-import { PRICE, type Price, type Ranked, TASTE, type Taste, TRACKS, type Track, WEIGHTS, plan, rank, spans } from '../lib/upgrade.ts'
+import { PRICE, type Price, type Ranked, TASTE, type Taste, TRACKS, type Track, WEIGHTS, gridOf, pagesOf, plan, rank, spans } from '../lib/upgrade.ts'
 
 const nis = (x: number) => Math.round(x).toLocaleString('he')
 const dmy = (d: string) => d.split('-').reverse().join('.')
@@ -43,6 +43,7 @@ export default function Upgrade() {
   const shown = within.filter((r) => track === 'all' || r.track === track)
   const top = within[0] ?? null
   const best = (t: Track) => within.find((r) => r.track === t) ?? null
+  const picks = new Set((['same', 'bigger', 'smaller'] as Track[]).map(best).filter(Boolean).map((r) => `${r!.o.lot}|${r!.o.type}|${r!.o.floor}`))
   const left = daysTo(plan.dates.request), leftSign = daysTo(plan.dates.sign)
   const quote = (r: Ranked, v: string) => { const q = { ...s.quotes }, k = `${r.o.lot}|${r.o.type}|${r.o.floor}`; if (v === '') delete q[k]; else q[k] = Number(v) * 1000; s.set({ quotes: q }) }
   const show = (r: Ranked) => { s.set({ mode: 'future', tab: 'home', apt: { ...s.apt, future: { id: r.o.id, floor: r.o.floor, facade: r.o.face, unit: r.o.unit } } }); s.look('bird') }
@@ -103,13 +104,14 @@ export default function Upgrade() {
             {(Object.keys(TRACKS) as Track[]).map((t) => <button key={t} type="button" aria-pressed={track === t} onClick={() => setTrack(t)}>{TRACKS[t]}</button>)}
           </div>
           <div className="tw"><table className="mini rank">
-            <thead><tr><th>מקום</th><th>חלופה</th><th>קומות פנויות</th><th>מ"ר</th><th>שמש בחורף</th><th>כיוונים</th><th>פארק</th><th>הפרש מוערך</th><th>מהמחירון, אלפי ש"ח</th><th>ציון</th></tr></thead>
+            <thead><tr><th>מקום</th><th>חלופה</th><th>קומות פנויות</th><th>במצגת</th><th>מ"ר</th><th>שמש בחורף</th><th>כיוונים</th><th>פארק</th><th>הפרש מוערך</th><th>מהמחירון, אלפי ש"ח</th><th>ציון</th></tr></thead>
             <tbody>
               {(all ? shown : shown.slice(0, 12)).map((r) => (
                 <tr key={r.o.key} className={r === top ? 'on' : 'row'} onClick={() => show(r)} title="לחיצה מציגה את הדירה במודל">
                   <td>{within.indexOf(r) + 1}</td>
                   <td><i className="dot" style={{ background: COLOR[r.track] }} /><b>{r.o.type}</b>, בניין {r.o.lot}, {r.o.floor === 0 ? 'קרקע' : `קומה ${r.o.floor}`}<br /><small>{kind(r)}</small></td>
                   <td>{r.floors.length === 1 && r.floors[0] === 0 ? 'קרקע' : spans(r.floors)}</td>
+                  <td>עמ' {pagesOf(r.o.lot, r.o.floor).grid} ו־{pagesOf(r.o.lot, r.o.floor).floor}</td>
                   <td>{r.o.area}{r.o.areaKnown ? '' : ' (הערכה)'}</td>
                   <td>{r.o.winter.toFixed(1)} שעות</td>
                   <td>{r.o.faces}</td>
@@ -153,13 +155,33 @@ export default function Upgrade() {
         </div>
       </section>
 
+      <section className="proof">
+        <h2>6. אימות מול המצגת: מה פתוח לבחירה ומה חסום</h2>
+        <p className="note"><b>{plan.rule}</b> כל חלופה בדירוג מפנה לשני העמודים במצגת שבהם אפשר לבדוק אותה.</p>
+        <p className="legend"><span><i className="sq open" />פתוחה לבחירה</span><span><i className="sq shut" />לא ניתן לבחירה: דירת בעלים</span><span><i className="sq me" />הדירה שלנו</span><span><i className="sq lead" />החלופות המובילות</span></p>
+        <div className="grids">
+          {['103', '102', '101', '104'].map((lot) => (
+            <div key={lot}>
+              <h3>בניין {lot} · עמוד {plan.pages[lot].grid} במצגת</h3>
+              <table className="avail"><tbody>
+                {gridOf(lot).map((f) => (
+                  <tr key={f.floor}><th>{f.floor === 0 ? 'קרקע' : f.floor}</th>{f.cells.map((c, i) => (
+                    <td key={i} className={`${c.mine ? 'me' : c.open ? 'open' : 'shut'}${picks.has(`${lot}|${c.type}|${f.floor}`) ? ' lead' : ''}`}>{c.type}</td>
+                  ))}</tr>
+                ))}
+              </tbody></table>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="trust">
         <div className="fact"><h3>עובדה</h3>
-          <p>אילו דירות פתוחות לבחירה ואילו שמורות לבעלים: טבלאות הבניינים במצגת היזם. המועדים, שיק המקדמה, 7% בחתימה וכלל "כל הקודם זוכה": מכתב היזם.</p>
+          <p>אילו דירות פתוחות לבחירה ואילו חסומות: טבלאות הבניינים ותוכניות הקומה במצגת היזם, שני מקורות שהוצלבו. המועדים, שיק המקדמה, 7% בחתימה וכלל "כל הקודם זוכה": מכתב היזם.</p>
           <p>שטחים, קומות וכיוונים: תוכניות הבניינים וטבלת הדירות. התוכניות אינן סופיות, לפני היתר בנייה.</p></div>
         <div className="est"><h3>הערכה</h3>
           <p>שעות השמש והפנייה לפארק מחושבות מהמודל התלת־ממדי. משקלות האיכות הם שיקול דעת, והם כתובים בצד.</p>
-          <p>{plan.unclear.map((u) => `${u.type}, בניין ${u.lot}, קומה ${u.floor}: ${u.why}`).join(' ')}</p></div>
+          <p>{plan.unclear.map((u) => `${u.type}, בניין ${u.lot}, קומה ${u.floor}: ${u.why}`).join(' ')} {plan.notes.join(' ')}</p></div>
         <div className="asm"><h3>הנחה ומגבלה</h3>
           <p><b>המצגת אינה כוללת מחירים.</b> כל הפרש כספי כאן הוא הנחה, עד שמוזן מחיר מהמחירון. נוסחת ההחזר בשנמוך, לפי סעיף 20 להסכם, לא נבדקה.</p>
           <p>לא נבדקו חניה, מחסן, מיסוי ומימון. הדף אינו שומה ואינו ייעוץ משפטי.</p></div>

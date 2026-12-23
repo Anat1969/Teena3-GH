@@ -189,3 +189,12 @@ textarea{resize:vertical;line-height:1.5}
 @media (max-width:1100px){.upgrade .rank{min-width:820px}}
 .brand img{align-self:center;display:block}
 .where{margin:0;padding:.55em .8em;background:#FBE4E1;display:grid;gap:.5em}.where.ok{background:var(--wash)}.where b{font-weight:600}
+.grids{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.4vw,24px);align-items:start}
+.grids>div{min-width:0;overflow-x:auto}.grids h3{margin:0 0 .4em}
+.avail{border-collapse:separate;border-spacing:2px;font-size:.78em;font-variant-numeric:tabular-nums;direction:ltr}
+.avail th{font-weight:400;color:var(--mute);padding:0 .4em;text-align:right}
+.avail td{padding:.12em .45em;white-space:nowrap;text-align:center}
+.avail .open,.legend i.sq.open{background:#DDDCD6}.avail .shut,.legend i.sq.shut{background:#F3E3B0;color:#8A6A12}
+.avail .me,.legend i.sq.me{background:var(--apt);color:#fff;font-weight:600}
+.avail .lead,.legend i.sq.lead{box-shadow:inset 0 0 0 2px var(--wind);font-weight:600}.legend i.sq.lead{background:#DDDCD6}
+@media (max-width:1100px){.grids{grid-template-columns:1fr 1fr}}@media (max-width:600px){.grids{grid-template-columns:1fr}}

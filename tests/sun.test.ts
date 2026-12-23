@@ -46,13 +46,23 @@ console.log('כל הבדיקות עברו. צהרי החורף בשעה', noon.t
 
 // שדרוג או שנמוך: הזמינות לפי מצגת היזם, והדירוג עקבי
 {
-  const { isOpen, options, rank, PRICE, priceOf, spans } = await import('../src/lib/upgrade.ts')
+  const { isOpen, inGrid, inPlan, options, rank, PRICE, priceOf, spans, plan: up } = await import('../src/lib/upgrade.ts')
   assert.equal(isOpen('103', 'A4-2T', 5), false) // הדירה שלנו
   assert.equal(isOpen('102', 'A4-2T', 5), true) // אותו טיפוס בבניין 102 פתוח
   assert.equal(isOpen('103', 'A4-4T', 6), true)
   assert.equal(isOpen('102', 'A3', 23), false)
   assert.equal(isOpen('102', 'A3', 24), true)
   assert.equal(isOpen('104', 'C3', 5), false)
+  assert.equal(isOpen('104', 'C3', 1), false) // חסומה בתוכנית הקומה, גם אם אפורה בטבלה
+  assert.equal(isOpen('102', 'A4', 4), false)
+  assert.equal(isOpen('102', 'A4', 26), true)
+  // אף חלופה מוצעת אינה חסומה באחד משני המקורות שבמצגת
+  for (const o of options().open) assert.ok(!inGrid(o.lot, o.type, o.floor) && !inPlan(o.lot, o.type, o.floor), `חלופה חסומה: ${o.key}`)
+  // שני המקורות מסכימים, חוץ מהמקרים שרשומים כלא ברורים
+  const blocked = (m: Record<string, Record<string, number[]>>) => new Set(Object.entries(m).flatMap(([l, t]) => Object.entries(t).flatMap(([k, fl]) => fl.map((f) => `${l}|${k}|${f}`))))
+  const g = blocked(up.owners), pl = blocked(up.plansBlocked)
+  const diff = [...g].filter((k) => !pl.has(k)).concat([...pl].filter((k) => !g.has(k))).sort()
+  assert.deepEqual(diff, up.unclear.map((u) => `${u.lot}|${u.type}|${u.floor}`).sort())
   const { mine, open } = options()
   assert.equal(mine.area, 102.2)
   assert.ok(open.every((o) => o.area > 0) && !open.some((o) => o.key === mine.key))
