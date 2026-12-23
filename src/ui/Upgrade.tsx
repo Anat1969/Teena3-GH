@@ -38,7 +38,7 @@ export default function Upgrade() {
   const s = useStore()
   const [p, setP] = useState<Price>(PRICE), [taste, setTaste] = useState<Taste>('even'), [cap, setCap] = useState(600000)
   const [track, setTrack] = useState<Track | 'all'>('all'), [all, setAll] = useState(false), [copied, setCopied] = useState(false)
-  const { mine, rows } = useMemo(() => rank(p, taste, s.quotes), [p, taste, s.quotes])
+  const { mine, rows } = useMemo(() => rank(p, taste, s.quotes, s.closed), [p, taste, s.quotes, s.closed])
   const within = rows.filter((r) => r.cost <= cap), hidden = rows.length - within.length
   const shown = within.filter((r) => track === 'all' || r.track === track)
   const top = within[0] ?? null
@@ -46,6 +46,7 @@ export default function Upgrade() {
   const picks = new Set((['same', 'bigger', 'smaller'] as Track[]).map(best).filter(Boolean).map((r) => `${r!.o.lot}|${r!.o.type}|${r!.o.floor}`))
   const left = daysTo(plan.dates.request), leftSign = daysTo(plan.dates.sign)
   const quote = (r: Ranked, v: string) => { const q = { ...s.quotes }, k = `${r.o.lot}|${r.o.type}|${r.o.floor}`; if (v === '') delete q[k]; else q[k] = Number(v) * 1000; s.set({ quotes: q }) }
+  const shut = (k: string, on: boolean) => s.set({ closed: on ? [...s.closed, k] : s.closed.filter((x) => x !== k) })
   const show = (r: Ranked) => { s.set({ mode: 'future', tab: 'home', apt: { ...s.apt, future: { id: r.o.id, floor: r.o.floor, facade: r.o.face, unit: r.o.unit } } }); s.look('bird') }
   const ask = [
     `שאלות לפגישה עם מחלקת השיווק של היזם, לפני הגשת בקשה (עד ${dmy(plan.dates.request)}):`,
@@ -103,8 +104,12 @@ export default function Upgrade() {
             <button type="button" aria-pressed={track === 'all'} onClick={() => setTrack('all')}>הכול</button>
             {(Object.keys(TRACKS) as Track[]).map((t) => <button key={t} type="button" aria-pressed={track === t} onClick={() => setTrack(t)}>{TRACKS[t]}</button>)}
           </div>
+          {s.closed.length > 0 && <div className="closed"><b>הוסרו מהדירוג, כי סומנו "לא ניתן לבחירה":</b>
+            {s.closed.map((k) => { const [lot, type] = k.split('|'), d = plan.doubt.find((x) => x.lot === lot && x.type === type); return (
+              <p key={k}><b>{type}, בניין {lot}.</b> {d ? d.why : 'סומנה כאן ידנית.'} <button type="button" className="act" onClick={() => shut(k, false)}>החזרה לדירוג</button></p>) })}
+          </div>}
           <div className="tw"><table className="mini rank">
-            <thead><tr><th>מקום</th><th>חלופה</th><th>קומות פנויות</th><th>במצגת</th><th>מ"ר</th><th>שמש בחורף</th><th>כיוונים</th><th>פארק</th><th>הפרש מוערך</th><th>מהמחירון, אלפי ש"ח</th><th>ציון</th></tr></thead>
+            <thead><tr><th>מקום</th><th>חלופה</th><th>קומות פנויות</th><th>במצגת</th><th>מ"ר</th><th>שמש בחורף</th><th>כיוונים</th><th>פארק</th><th>הפרש מוערך</th><th>מהמחירון, אלפי ש"ח</th><th>ציון</th><th>זמינות</th></tr></thead>
             <tbody>
               {(all ? shown : shown.slice(0, 12)).map((r) => (
                 <tr key={r.o.key} className={r === top ? 'on' : 'row'} onClick={() => show(r)} title="לחיצה מציגה את הדירה במודל">
@@ -119,6 +124,7 @@ export default function Upgrade() {
                   <td className={r.cost > 0 ? '' : 'hi'}>{money(r.cost)}{r.quoted ? ' (הוזן)' : ''}</td>
                   <td onClick={(e) => e.stopPropagation()}><input type="number" step={10} aria-label={`הפרש לפי המחירון, ${title(r)}`} placeholder="להזנה" value={r.quoted ? r.cost / 1000 : ''} onChange={(e) => quote(r, e.target.value)} /></td>
                   <td><b>{r.score.toFixed(0)}</b></td>
+                  <td onClick={(e) => e.stopPropagation()}><button type="button" className="act shutb" onClick={() => shut(`${r.o.lot}|${r.o.type}`, true)}>לא ניתן לבחירה</button></td>
                 </tr>
               ))}
             </tbody>
@@ -158,7 +164,7 @@ export default function Upgrade() {
       <section className="proof">
         <h2>6. אימות מול המצגת: מה פתוח לבחירה ומה חסום</h2>
         <p className="note"><b>{plan.rule}</b> כל חלופה בדירוג מפנה לשני העמודים במצגת שבהם אפשר לבדוק אותה.</p>
-        <p className="legend"><span><i className="sq open" />פתוחה לבחירה</span><span><i className="sq shut" />לא ניתן לבחירה: דירת בעלים</span><span><i className="sq me" />הדירה שלנו</span><span><i className="sq lead" />החלופות המובילות</span></p>
+        <p className="legend"><span><i className="sq open" />פתוחה לבחירה</span><span><i className="sq shut" />לא ניתן לבחירה: דירת בעלים</span><span><i className="sq doubt" />הוסרה מהדירוג, לאימות</span><span><i className="sq me" />הדירה שלנו</span><span><i className="sq lead" />החלופות המובילות</span></p>
         <div className="grids">
           {['103', '102', '101', '104'].map((lot) => (
             <div key={lot}>
@@ -166,7 +172,7 @@ export default function Upgrade() {
               <table className="avail"><tbody>
                 {gridOf(lot).map((f) => (
                   <tr key={f.floor}><th>{f.floor === 0 ? 'קרקע' : f.floor}</th>{f.cells.map((c, i) => (
-                    <td key={i} className={`${c.mine ? 'me' : c.open ? 'open' : 'shut'}${picks.has(`${lot}|${c.type}|${f.floor}`) ? ' lead' : ''}`}>{c.type}</td>
+                    <td key={i} className={`${c.mine ? 'me' : !c.open ? 'shut' : s.closed.includes(`${lot}|${c.type}`) ? 'doubt' : 'open'}${picks.has(`${lot}|${c.type}|${f.floor}`) ? ' lead' : ''}`}>{c.type}</td>
                   ))}</tr>
                 ))}
               </tbody></table>
