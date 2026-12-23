@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { type Owner, type WindKey, WINDS, useStore } from '../store.ts'
+import { type Owner, type WindKey, MINE, WINDS, useStore } from '../store.ts'
 import { byId, facadesOf, lots, myApt, oldBuildings, towers, trees } from '../lib/site.ts'
 import { KEY_DAYS, dateLabel, hourLabel, sunAt } from '../lib/sun.ts'
 import rawQ from '../../data/quantities.json'
@@ -355,6 +355,9 @@ function HomeNew() {
   return (
     <>
       <p className="insight"><mark>הדירות כאן הן מתוכניות הבניינים.</mark> בוחרים בניין, קומה ודירה, ורואים את השמש שלה.</p>
+      {MINE && (apt?.id === MINE.id && apt.floor === MINE.floor && apt.unit === MINE.unit
+        ? <p className="where ok"><b>מסומנת הדירה שלי:</b> בניין 103, קומה 5, טיפוס A4-2T.</p>
+        : <p className="where"><span><b>מסומנת דירה אחרת</b>, לא הדירה שלי.</span><button id="apt-mine" type="button" className="act" onClick={() => { s.set({ apt: { ...s.apt, future: MINE } }); s.look('bird') }}>חזרה לדירה שלי: בניין 103, קומה 5</button></p>)}
       <MyApt />
       <div className="pick">
         <label htmlFor="apt-b">בניין</label>

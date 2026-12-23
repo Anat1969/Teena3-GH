@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react'
-import { type Tab, useStore } from './store.ts'
+import { type Tab, tabFromHash, useStore } from './store.ts'
 import { KEY_DAYS, dateLabel, hourLabel, sunAt } from './lib/sun.ts'
 import Panel from './ui/Panel.tsx'
 import Value from './ui/Value.tsx'
@@ -35,10 +35,17 @@ export default function App() {
     return () => clearInterval(id)
   }, [s.playing])
 
+  // קישור ישיר: שינוי הכתובת מחליף לשונית
+  useEffect(() => {
+    const on = () => { const t = tabFromHash(); if (t) useStore.getState().set({ tab: t }) }
+    addEventListener('hashchange', on)
+    return () => removeEventListener('hashchange', on)
+  }, [])
+
   return (
     <div className="app">
       <header className="top">
-        <a className="brand" href="/" title="חזרה למבט הפתיחה"><b>התאנה 3</b><span>מתחם האצ"ל, רחובות</span></a>
+        <a className="brand" href="/" title="חזרה למבט הפתיחה"><img src="/icon.svg" alt="" width="28" height="28" /><b>התאנה 3</b><span>מתחם האצ"ל, רחובות</span></a>
         <nav className="tabs" aria-label="נושאים">
           {GROUPS.map((g) => (
             <div key={g.name} className={`group ${g.cls}`} role="group" aria-label={g.name}>

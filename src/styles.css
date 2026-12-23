@@ -187,3 +187,5 @@ textarea{resize:vertical;line-height:1.5}
 @media (max-width:1100px){.steps{grid-template-columns:1fr 1fr}.picks{grid-template-columns:1fr}}
 .upgrade .tw{overflow-x:auto}
 @media (max-width:1100px){.upgrade .rank{min-width:820px}}
+.brand img{align-self:center;display:block}
+.where{margin:0;padding:.55em .8em;background:#FBE4E1;display:grid;gap:.5em}.where.ok{background:var(--wash)}.where b{font-weight:600}
