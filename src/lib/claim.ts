@@ -7,7 +7,7 @@ import { KEY_DAYS } from './sun.ts'
 
 export interface Row { value: number; ppm: number; lot: string; type: string; floor: number; top: number; rel: number; area: number; expanded: boolean; faces: string; park: boolean; winter: number; units: number }
 // שטחי דירה לטיפוסים שלא נקראו מהטבלה הסרוקה, מטבלת האקסל של דירות התמורה
-const AREA_MORE: Record<string, number> = { 'B5-3T': 131, 'B5-2T': 137.3, 'B5-5T': 130, 'B5-7T': 135, 'B3-1T': 80, 'B3-2T': 80, DPX0: 83.5, A4: 103, 'A4-4T': 108, 'A4-2T': 102.2, 'C4.5-T': 125.8, 'C6-T': 147.5 }
+export const AREA_MORE: Record<string, number> = { 'B5-3T': 131, 'B5-2T': 137.3, 'B5-5T': 130, 'B5-7T': 135, 'B3-1T': 80, 'B3-2T': 80, DPX0: 83.5, A4: 103, 'A4-4T': 108, 'A4-2T': 102.2, 'C4.5-T': 125.8, 'C6-T': 147.5 }
 /** אומדן שווי ראשוני לדירת תמורה: שטח כפול מחיר בסיס, עם תוספת לקומה ותוספת למ"ר בדירה קטנה. הנחות, לא שומה. */
 export const VALUE = { base: 26000, perFloor: 0.5, small: 10 }
 export const estimate = (area: number, floor: number, v = VALUE) => area * v.base * (1 + (v.perFloor * (floor - 5)) / 100) * (area <= 85 ? 1 + v.small / 100 : 1)
@@ -19,7 +19,7 @@ export const FOUR = [
   { name: 'נינה צוקר', lot: '103', floor: 4, type: 'A4' },
 ]
 const park = centroid(lots.find((l) => l.num === '501')!.rings[0])
-const rooms = (t: string) => (t.startsWith('DPX') ? 5 : Number(/^[A-Z](\d)/.exec(t)?.[1] ?? 0))
+export const rooms = (t: string) => (t.startsWith('DPX') ? 5 : Number(/^[A-Z](\d)/.exec(t)?.[1] ?? 0))
 const unitsIn = (b: Building) => lots.find((l) => l.num === b.lot)!.rights!.units
 
 // ארבע הדירות המורחבות שבמגדלים, לפי טבלת הדירות המוצעות: בניין, טיפוס וקומה. שתיים מהן הן טיפוס A4 בלי האות T.

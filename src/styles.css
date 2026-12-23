@@ -167,3 +167,23 @@ textarea{resize:vertical;line-height:1.5}
 .tag.who{background:var(--apt);color:#fff;display:grid;justify-items:center;line-height:1.25}
 .tag.who b{font-weight:600}
 @media (max-width:900px){.tabs .group{flex-wrap:wrap;width:100%}.tabs .group button{flex:1}}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--line)}
+.steps div{background:var(--wash);padding:.7em 1em;display:grid;gap:.1em;min-width:0}
+.steps b{font-size:1.35em;font-weight:300}.steps span{font-weight:600}.steps em{font-style:normal;color:var(--mute);font-size:.88em}
+.steps .done b{color:var(--mute)}.steps .hot b,.steps .hot em{color:var(--bad)}.steps .rule{background:var(--mark)}.steps .rule b{font-weight:600;font-size:1.15em}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.4vw,24px)}
+.picks article{border-top:4px solid;background:var(--wash);padding:.8em 1em 1em;display:grid;gap:.3em;align-content:start;min-width:0}
+.picks article.lead{background:var(--mark)}
+.picks h3{margin:0;font-size:.92em}.picks p{margin:0}.picks .big{font-size:1.4em;font-weight:300;line-height:1.2}.picks .act{margin-top:.4em}
+.umap{width:100%;height:auto;background:var(--wash);display:block}
+.umap .ax{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 4}.umap .lab{font-size:12px;fill:var(--mute)}.umap .lab.on{fill:var(--ink);font-weight:600}
+.umap circle{cursor:pointer;stroke:#fff;stroke-width:1.5}.umap .me{fill:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:.3em 1.4em;margin:.5em 0 0;font-size:.88em;color:var(--mute)}
+.legend i,.dot{display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-inline-end:.4em;vertical-align:baseline}.legend i.sq{border-radius:0;background:var(--ink)}
+.upgrade .rank{margin-top:.6em}.upgrade .rank td{white-space:normal}.upgrade .rank small{color:var(--mute)}
+.upgrade .rank input{width:6em;background:var(--wash);padding:.3em .4em;direction:ltr;text-align:left}
+.upgrade .link{box-shadow:none;padding:0;color:var(--wind);background:none;text-decoration:underline}
+.ask{white-space:pre-wrap;font:inherit;background:var(--bg);padding:.7em .9em;margin:0 0 .6em;max-height:16em;overflow-y:auto}
+@media (max-width:1100px){.steps{grid-template-columns:1fr 1fr}.picks{grid-template-columns:1fr}}
+.upgrade .tw{overflow-x:auto}
+@media (max-width:1100px){.upgrade .rank{min-width:820px}}
