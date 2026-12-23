@@ -164,7 +164,8 @@ export default function Upgrade() {
       <section className="proof">
         <h2>6. אימות מול המצגת: מה פתוח לבחירה ומה חסום</h2>
         <p className="note"><b>{plan.rule}</b> כל חלופה בדירוג מפנה לשני העמודים במצגת שבהם אפשר לבדוק אותה.</p>
-        <p className="legend"><span><i className="sq open" />פתוחה לבחירה</span><span><i className="sq shut" />לא ניתן לבחירה: דירת בעלים</span><span><i className="sq doubt" />הוסרה מהדירוג, לאימות</span><span><i className="sq me" />הדירה שלנו</span><span><i className="sq lead" />החלופות המובילות</span></p>
+        <p className="note">{plan.partialNote}</p>
+        <p className="legend"><span><i className="sq open" />פתוחה לבחירה</span><span><i className="sq shut" />לא ניתן לבחירה: דירת בעלים</span><span><i className="sq doubt" />לא מוצעת: סימון חסימה חלקי בתוכנית, או סומנה ידנית</span><span><i className="sq me" />הדירה שלנו</span><span><i className="sq lead" />החלופות המובילות</span></p>
         <div className="grids">
           {['103', '102', '101', '104'].map((lot) => (
             <div key={lot}>
@@ -172,7 +173,7 @@ export default function Upgrade() {
               <table className="avail"><tbody>
                 {gridOf(lot).map((f) => (
                   <tr key={f.floor}><th>{f.floor === 0 ? 'קרקע' : f.floor}</th>{f.cells.map((c, i) => (
-                    <td key={i} className={`${c.mine ? 'me' : !c.open ? 'shut' : s.closed.includes(`${lot}|${c.type}`) ? 'doubt' : 'open'}${picks.has(`${lot}|${c.type}|${f.floor}`) ? ' lead' : ''}`}>{c.type}</td>
+                    <td key={i} className={`${c.mine ? 'me' : c.partial || (c.open && s.closed.includes(`${lot}|${c.type}`)) ? 'doubt' : c.open ? 'open' : 'shut'}${picks.has(`${lot}|${c.type}|${f.floor}`) ? ' lead' : ''}`}>{c.type}</td>
                   ))}</tr>
                 ))}
               </tbody></table>

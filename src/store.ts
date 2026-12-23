@@ -1,7 +1,6 @@
 import { create } from 'zustand'
 import { KEY_DAYS } from './lib/sun.ts'
 import { towers } from './lib/site.ts'
-import up from '../data/upgrade.json' with { type: 'json' }
 
 export type Mode = 'existing' | 'future'
 export type Tab = 'site' | 'sun' | 'wind' | 'home' | 'value' | 'fair' | 'claim' | 'letter' | 'upgrade'
@@ -47,7 +46,7 @@ export const useStore = create<S>((set, get) => ({
   // הדירה במצב העתידי נפתחת תמיד על הדירה שלי. דירה אחרת שנבחרה לעיון אינה נשמרת בין ביקורים.
   apt: { existing: saved.apt?.existing ?? null, future: MINE },
   score: { street: 1, floor: 1, air: 1, state: 1, area: 0, ...(saved.score ?? {}) },
-  owners: saved.owners ?? [], quotes: saved.quotes ?? {}, closed: saved.closed ?? up.doubt.map((x) => `${x.lot}|${x.type}`),
+  owners: saved.owners ?? [], quotes: saved.quotes ?? {}, closed: saved.closed ?? [],
   cam: { view: 'bird', n: 0 },
   set: (p) => {
     set(p)
