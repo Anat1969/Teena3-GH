@@ -28,7 +28,7 @@ interface S {
 }
 
 // הדירה של ענת במצב העתידי: בניין 103, קומה 5, טיפוס A4-2T. בלי שמות.
-const MINE: Apt | null = (() => { const b = towers.find((t) => t.lot === '103'); return b ? { id: b.id, floor: 5, facade: 'ne', unit: 'A4-2T' } : null })()
+export const MINE: Apt | null = (() => { const b = towers.find((t) => t.lot === '103'); return b ? { id: b.id, floor: 5, facade: 'ne', unit: 'A4-2T' } : null })()
 const KEY = 'teena3.v3'
 function load(): Partial<S> {
   try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') } catch { return {} }
@@ -36,13 +36,15 @@ function load(): Partial<S> {
 const saved = load()
 // קישור ישיר ללשונית: הכתובת עם # ושם הלשונית
 const TABS: Tab[] = ['site', 'sun', 'wind', 'home', 'value', 'fair', 'upgrade', 'claim', 'letter']
+export const tabFromHash = (): Tab | null => { const h = typeof location === 'undefined' ? '' : location.hash.slice(1); return TABS.includes(h as Tab) ? (h as Tab) : null }
 const START: Tab = (() => { const h = typeof location === 'undefined' ? '' : location.hash.slice(1); return TABS.includes(h as Tab) ? (h as Tab) : 'site' })()
 
 export const useStore = create<S>((set, get) => ({
   mode: 'future', tab: START, day: KEY_DAYS[0].day, hour: 12, playing: false,
   sat: true, lots: false, trees: true, heat: false, plan: false, facades: true, detail: true, bim: true, paint: 'none',
   wind: 'summer', selected: null,
-  apt: { existing: null, future: MINE, ...(saved.apt ?? {}) },
+  // הדירה במצב העתידי נפתחת תמיד על הדירה שלי. דירה אחרת שנבחרה לעיון אינה נשמרת בין ביקורים.
+  apt: { existing: saved.apt?.existing ?? null, future: MINE },
   score: { street: 1, floor: 1, air: 1, state: 1, area: 0, ...(saved.score ?? {}) },
   owners: saved.owners ?? [], quotes: saved.quotes ?? {},
   cam: { view: 'bird', n: 0 },
