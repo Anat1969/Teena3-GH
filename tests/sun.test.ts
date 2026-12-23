@@ -66,6 +66,9 @@ console.log('כל הבדיקות עברו. צהרי החורף בשעה', noon.t
   const { mine, open } = options()
   assert.equal(mine.area, 102.2)
   assert.ok(open.every((o) => o.area > 0) && !open.some((o) => o.key === mine.key))
+  // דירה שסומנה כלא ניתנת לבחירה יורדת מהדירוג
+  assert.ok(rank(PRICE, 'even').rows.some((r) => r.o.lot === '102' && r.o.type === 'A4'))
+  assert.ok(!rank(PRICE, 'even', {}, ['102|A4']).rows.some((r) => r.o.lot === '102' && r.o.type === 'A4'))
   const { rows } = rank(PRICE, 'even')
   assert.ok(rows.every((r, i) => i === 0 || rows[i - 1].score >= r.score), 'הדירוג יורד')
   const twin = rows.find((r) => r.o.lot === '102' && r.o.type === 'A4-2T')!

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { KEY_DAYS } from './lib/sun.ts'
 import { towers } from './lib/site.ts'
+import up from '../data/upgrade.json' with { type: 'json' }
 
 export type Mode = 'existing' | 'future'
 export type Tab = 'site' | 'sun' | 'wind' | 'home' | 'value' | 'fair' | 'claim' | 'letter' | 'upgrade'
@@ -20,7 +21,7 @@ interface S {
   mode: Mode; tab: Tab; day: number; hour: number; playing: boolean
   sat: boolean; lots: boolean; trees: boolean; heat: boolean; plan: boolean; facades: boolean; detail: boolean; bim: boolean; paint: 'none' | 'four' | 'owners' | 'types'
   wind: WindKey; selected: number | null
-  apt: Record<Mode, Apt | null>; score: Score; owners: Owner[]; quotes: Record<string, number>
+  apt: Record<Mode, Apt | null>; score: Score; owners: Owner[]; quotes: Record<string, number>; closed: string[]
   cam: { view: 'bird' | 'top' | 'window' | 'plan'; n: number }
   set: (p: Partial<S>) => void
   setApt: (a: Apt | null) => void
@@ -46,12 +47,12 @@ export const useStore = create<S>((set, get) => ({
   // הדירה במצב העתידי נפתחת תמיד על הדירה שלי. דירה אחרת שנבחרה לעיון אינה נשמרת בין ביקורים.
   apt: { existing: saved.apt?.existing ?? null, future: MINE },
   score: { street: 1, floor: 1, air: 1, state: 1, area: 0, ...(saved.score ?? {}) },
-  owners: saved.owners ?? [], quotes: saved.quotes ?? {},
+  owners: saved.owners ?? [], quotes: saved.quotes ?? {}, closed: saved.closed ?? up.doubt.map((x) => `${x.lot}|${x.type}`),
   cam: { view: 'bird', n: 0 },
   set: (p) => {
     set(p)
     const s = get()
-    try { localStorage.setItem(KEY, JSON.stringify({ apt: s.apt, score: s.score, owners: s.owners, quotes: s.quotes })) } catch { /* אחסון חסום: ממשיכים בלי שמירה */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ apt: s.apt, score: s.score, owners: s.owners, quotes: s.quotes, closed: s.closed })) } catch { /* אחסון חסום: ממשיכים בלי שמירה */ }
   },
   setApt: (a) => get().set({ apt: { ...get().apt, [get().mode]: a } }),
   look: (view) => set({ cam: { view, n: get().cam.n + 1 } }),

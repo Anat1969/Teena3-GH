@@ -10,7 +10,7 @@ export const plan = raw as unknown as {
   source: string; read: string; note: string
   dates: { open: string; request: string; sign: string }
   terms: { deposit: number; atSigning: number; vat: number; replyDays: number; index: string }
-  owners: Record<string, Record<string, number[]>>; plansBlocked: Record<string, Record<string, number[]>>; pages: Record<string, { grid: number; floors: Record<string, number> }>; rule: string; notes: string[]; absent: Record<string, string[]>
+  owners: Record<string, Record<string, number[]>>; plansBlocked: Record<string, Record<string, number[]>>; pages: Record<string, { grid: number; floors: Record<string, number> }>; rule: string; notes: string[]; doubt: { lot: string; type: string; why: string }[]; absent: Record<string, string[]>
   unclear: { lot: string; type: string; floor: number; why: string }[]; areaGuess: Record<string, number>
 }
 /** הדירה שלנו: בניין 103, קומה 5, טיפוס A4-2T. */
@@ -90,8 +90,10 @@ export interface Ranked { o: Option; track: Track; cost: number; quoted: boolean
  * הדירוג: לכל טיפוס בכל בניין נבחרת הקומה הטובה ביותר, והטיפוסים מדורגים מהטוב לפחות טוב.
  * הציון = תוספת האיכות, פחות מה שמשלמים מעבר לשווי השטח שמקבלים (4 נקודות לכל 100 אלף ש"ח).
  */
-export function rank(p: Price, taste: Taste, quotes: Record<string, number> = {}): { mine: Option; rows: Ranked[] } {
-  const { mine, open } = options()
+/** דירות שהוסרו מהדירוג כברירת מחדל: הקריאה שלהן במצגת שנויה בספק. מפתח: מגרש|טיפוס. */
+export const DOUBT = plan.doubt.map((x) => `${x.lot}|${x.type}`)
+export function rank(p: Price, taste: Taste, quotes: Record<string, number> = {}, closed: string[] = []): { mine: Option; rows: Ranked[] } {
+  const all = options(), mine = all.mine, open = all.open.filter((o) => !closed.includes(`${o.lot}|${o.type}`))
   const maxSun = Math.max(mine.winter, ...open.map((o) => o.winter)), q0 = quality(mine, maxSun), v0 = priceOf(mine, p)
   const one = (o: Option): Ranked => {
     const quote = quotes[`${o.lot}|${o.type}|${o.floor}`], quoted = Number.isFinite(quote)
