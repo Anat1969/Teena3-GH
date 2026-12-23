@@ -51,11 +51,14 @@ console.log('כל הבדיקות עברו. צהרי החורף בשעה', noon.t
   assert.equal(isOpen('102', 'A4-2T', 5), true) // אותו טיפוס בבניין 102 פתוח
   assert.equal(isOpen('103', 'A4-4T', 6), true)
   assert.equal(isOpen('102', 'A3', 23), false)
-  assert.equal(isOpen('102', 'A3', 24), true)
+  assert.equal(isOpen('102', 'A3', 24), false) // סימון חסימה חלקי בתוכנית: לא מוצעת
   assert.equal(isOpen('104', 'C3', 5), false)
   assert.equal(isOpen('104', 'C3', 1), false) // חסומה בתוכנית הקומה, גם אם אפורה בטבלה
   assert.equal(isOpen('102', 'A4', 4), false)
-  assert.equal(isOpen('102', 'A4', 26), true)
+  assert.equal(isOpen('102', 'A4', 26), false) // סימון חסימה חלקי בתוכנית: לא מוצעת
+  assert.equal(isOpen('103', 'A4', 26), false)
+  assert.equal(isOpen('102', 'A3', 26), false)
+  assert.equal(isOpen('102', 'A4-1', 26), true)
   // אף חלופה מוצעת אינה חסומה באחד משני המקורות שבמצגת
   for (const o of options().open) assert.ok(!inGrid(o.lot, o.type, o.floor) && !inPlan(o.lot, o.type, o.floor), `חלופה חסומה: ${o.key}`)
   // שני המקורות מסכימים, חוץ מהמקרים שרשומים כלא ברורים
@@ -67,8 +70,9 @@ console.log('כל הבדיקות עברו. צהרי החורף בשעה', noon.t
   assert.equal(mine.area, 102.2)
   assert.ok(open.every((o) => o.area > 0) && !open.some((o) => o.key === mine.key))
   // דירה שסומנה כלא ניתנת לבחירה יורדת מהדירוג
-  assert.ok(rank(PRICE, 'even').rows.some((r) => r.o.lot === '102' && r.o.type === 'A4'))
-  assert.ok(!rank(PRICE, 'even', {}, ['102|A4']).rows.some((r) => r.o.lot === '102' && r.o.type === 'A4'))
+  assert.ok(rank(PRICE, 'even').rows.some((r) => r.o.lot === '101' && r.o.type === 'B4'))
+  assert.ok(!rank(PRICE, 'even', {}, ['101|B4']).rows.some((r) => r.o.lot === '101' && r.o.type === 'B4'))
+  assert.ok(!rank(PRICE, 'even').rows.some((r) => ['102', '103'].includes(r.o.lot) && ['A3', 'A4'].includes(r.o.type)))
   const { rows } = rank(PRICE, 'even')
   assert.ok(rows.every((r, i) => i === 0 || rows[i - 1].score >= r.score), 'הדירוג יורד')
   const twin = rows.find((r) => r.o.lot === '102' && r.o.type === 'A4-2T')!
