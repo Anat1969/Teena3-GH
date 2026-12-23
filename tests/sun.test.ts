@@ -43,3 +43,25 @@ assert.ok(hSw > hNe, `דרום־מערב ${hSw} מול צפון־מזרח ${hNe}
 import { floorZ } from '../src/lib/site.ts'
 assert.equal(floorZ(t103, 5), 20.1 + 1.5) // קומה 5 במפלס 20.10 לפי החתך
 console.log('כל הבדיקות עברו. צהרי החורף בשעה', noon.toFixed(2), '| שמש בחורף, קומה גבוהה במגדל 103: דרום־מערב', hSw, 'שעות, צפון־מזרח', hNe, 'שעות')
+
+// שדרוג או שנמוך: הזמינות לפי מצגת היזם, והדירוג עקבי
+{
+  const { isOpen, options, rank, PRICE, priceOf, spans } = await import('../src/lib/upgrade.ts')
+  assert.equal(isOpen('103', 'A4-2T', 5), false) // הדירה שלנו
+  assert.equal(isOpen('102', 'A4-2T', 5), true) // אותו טיפוס בבניין 102 פתוח
+  assert.equal(isOpen('103', 'A4-4T', 6), true)
+  assert.equal(isOpen('102', 'A3', 23), false)
+  assert.equal(isOpen('102', 'A3', 24), true)
+  assert.equal(isOpen('104', 'C3', 5), false)
+  const { mine, open } = options()
+  assert.equal(mine.area, 102.2)
+  assert.ok(open.every((o) => o.area > 0) && !open.some((o) => o.key === mine.key))
+  const { rows } = rank(PRICE, 'even')
+  assert.ok(rows.every((r, i) => i === 0 || rows[i - 1].score >= r.score), 'הדירוג יורד')
+  const twin = rows.find((r) => r.o.lot === '102' && r.o.type === 'A4-2T')!
+  near(twin.cost, 0, 1, 'דירה זהה באותה קומה, בלי הפרש')
+  assert.ok(priceOf({ area: 100, floor: 20, kind: 'flat' }) > priceOf({ area: 100, floor: 5, kind: 'flat' }))
+  assert.equal(spans([1, 2, 3, 21, 22, 26]), '1 עד 3, 21 עד 22, 26')
+  // מחיר שהוזן מהמחירון מחליף את ההערכה
+  assert.equal(rank(PRICE, 'even', { '102|A4-2T|5': 50000 }).rows.find((r) => r.o.lot === '102' && r.o.type === 'A4-2T')!.cost, 50000)
+}
