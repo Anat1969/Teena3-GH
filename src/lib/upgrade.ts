@@ -10,7 +10,7 @@ export const plan = raw as unknown as {
   source: string; read: string; note: string
   dates: { open: string; request: string; sign: string }
   terms: { deposit: number; atSigning: number; vat: number; replyDays: number; index: string }
-  owners: Record<string, Record<string, number[]>>; absent: Record<string, string[]>
+  owners: Record<string, Record<string, number[]>>; plansBlocked: Record<string, Record<string, number[]>>; pages: Record<string, { grid: number; floors: Record<string, number> }>; rule: string; notes: string[]; absent: Record<string, string[]>
   unclear: { lot: string; type: string; floor: number; why: string }[]; areaGuess: Record<string, number>
 }
 /** הדירה שלנו: בניין 103, קומה 5, טיפוס A4-2T. */
@@ -32,8 +32,22 @@ export const WEIGHTS = { sun: 35, height: 30, park: 20, quiet: 15, per100k: 4 }
 export const TASTE = { space: { name: 'מרחב', worth: 1.15 }, even: { name: 'איזון', worth: 1 }, cash: { name: 'כסף ביד', worth: 0.85 } }
 export type Taste = keyof typeof TASTE
 
-/** האם הדירה פתוחה לבחירה: לא דירת בעלים במצגת, ולא טיפוס שאינו מופיע בה. */
-export const isOpen = (lot: string, type: string, floor: number) => !(plan.owners[lot]?.[type]?.includes(floor) || plan.absent[lot]?.includes(type))
+/** חסומה בטבלת הבניין שבמצגת: צבועה כדירת בעלי קרקע. */
+export const inGrid = (lot: string, type: string, floor: number) => !!plan.owners[lot]?.[type]?.includes(floor)
+/** חסומה בתוכנית הקומה שבמצגת: מסומנת "לא ניתן לבחירה". */
+export const inPlan = (lot: string, type: string, floor: number) => !!plan.plansBlocked[lot]?.[type]?.includes(floor)
+/** דירה מוצעת רק אם שני המקורות במצגת מסכימים שהיא פתוחה, והטיפוס מופיע במצגת. */
+export const isOpen = (lot: string, type: string, floor: number) => !(inGrid(lot, type, floor) || inPlan(lot, type, floor) || plan.absent[lot]?.includes(type))
+/** איפה במצגת רואים את הדירה: עמוד טבלת הבניין ועמוד תוכנית הקומה. */
+export const pagesOf = (lot: string, floor: number) => ({ grid: plan.pages[lot].grid, floor: plan.pages[lot].floors[String(floor)] })
+/** כל דירות הבניין לפי קומה, מהגבוהה לנמוכה, עם המצב של כל אחת במצגת. לטבלת האימות. */
+export function gridOf(lot: string) {
+  const b = towers.find((t) => t.lot === lot)!
+  return [...b.real!.floors].sort((x, y) => y.floor - x.floor).map((f) => ({
+    floor: f.floor,
+    cells: f.apts.filter((u) => !plan.absent[lot]?.includes(u.type)).map((u) => ({ type: u.type, mine: lot === MINE.lot && f.floor === MINE.floor && u.type === MINE.type, open: isOpen(lot, u.type, f.floor) })),
+  }))
+}
 const kindOf = (type: string, floor: number): Option['kind'] => (/PH/.test(type) ? 'pent' : floor === 0 || /-G$/.test(type) ? 'garden' : 'flat')
 const areaOf = (type: string, area: number | null) => AREA_MORE[type] ?? area ?? plan.areaGuess[type] ?? 0
 
